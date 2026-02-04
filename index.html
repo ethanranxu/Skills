@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>住院患者体验四分图分析看板</title>
+    <!-- Use local ECharts for offline reliability -->
+    <script src="echarts.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <header>
+            <h1>住院患者体验四分图分析 (Kano Model)</h1>
+            <p class="subtitle">基于 Spearman 相关性与满意度均值的决策模型</p>
+        </header>
+
+        <main>
+            <div class="chart-section card">
+                <div id="kano-chart" style="width: 100%; height: 600px;"></div>
+            </div>
+
+            <div class="sidebar">
+                <div class="info-card card">
+                    <h3>💡 看板指南</h3>
+                    <div class="quadrant-info">
+                        <div class="q-item q-priority">
+                            <span class="dot"></span>
+                            <div><strong>急需改进区 (Priority)</strong>
+                                <p>重要性高但满意度低，是资源的投入重心。</p>
+                            </div>
+                        </div>
+                        <div class="q-item q-strengths">
+                            <span class="dot"></span>
+                            <div><strong>优势区 (Strengths)</strong>
+                                <p>稳定表现且深受认可，是医院的核心竞争力。</p>
+                            </div>
+                        </div>
+                        <div class="q-item q-low">
+                            <span class="dot"></span>
+                            <div><strong>次要改进区 (Secondary)</strong>
+                                <p>关注度与评价均一般，可按次优先级优化。</p>
+                            </div>
+                        </div>
+                        <div class="q-item q-indifferent">
+                            <span class="dot"></span>
+                            <div><strong>维持区 (Maintenance)</strong>
+                                <p>表现优秀但影响有限，避免在该区域过度投入。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="details-card card" id="details-panel">
+                    <h3>🔍 维度详情</h3>
+                    <p class="empty-msg">请将鼠标悬停在图表点上查看详情</p>
+                    <div id="detail-content" style="display: none;">
+                        <h4 id="detail-name"></h4>
+                        <div class="stat-row">
+                            <span>满意度得分:</span>
+                            <span id="detail-sat" class="stat-val"></span>
+                        </div>
+                        <div class="stat-row">
+                            <span>重要性系数:</span>
+                            <span id="detail-imp" class="stat-val"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Statistical Analysis Section - Below Kano Chart -->
+        <section class="stat-section card">
+            <h3>📊 统计学差异性分析 (ANOVA)</h3>
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <h4>各科室满意度分布</h4>
+                    <div class="stat-chart-container">
+                        <div id="dept-chart" style="width: 100%; height: 320px;"></div>
+                    </div>
+                    <div class="stat-result not-significant" id="dept-result"></div>
+                </div>
+                <div class="stat-card">
+                    <h4>不同患者类型满意度分布</h4>
+                    <div class="stat-chart-container">
+                        <div id="fee-chart" style="width: 100%; height: 320px;"></div>
+                    </div>
+                    <div class="stat-result significant" id="fee-result"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script id="kano-data" type="application/json">
+        [{"Dimension":"入院顺畅程度","Full_Name":"12.入院顺畅程度","Satisfaction":4.2037383178,"Importance":0.5527833882},{"Dimension":"入院宣教","Full_Name":"13.入院宣教","Satisfaction":4.3065420561,"Importance":0.6203412389},{"Dimension":"首诊及时性","Full_Name":"14.首诊及时性","Satisfaction":4.338317757,"Importance":0.4014727369},{"Dimension":"医生首诊细致程度","Full_Name":"15.医生首诊细致程度","Satisfaction":4.3451713396,"Importance":0.6291168704},{"Dimension":"医生查房细致程度","Full_Name":"16.医生查房细致程度","Satisfaction":4.338317757,"Importance":0.6301409637},{"Dimension":"主治医生查房频次","Full_Name":"17.主治医生查房频次","Satisfaction":4.2074766355,"Importance":0.4999743678},{"Dimension":"住院医生查房频次","Full_Name":"18.住院医生查房频次","Satisfaction":4.0330218069,"Importance":0.4563927754},{"Dimension":"护理巡视频次","Full_Name":"19.护理巡视频次","Satisfaction":4.3426791277,"Importance":0.4442952047},{"Dimension":"应急处置到位及时性","Full_Name":"20.应急处置到位及时性","Satisfaction":4.523364486,"Importance":0.4325648391},{"Dimension":"病情告知","Full_Name":"21.病情告知","Satisfaction":4.3813084112,"Importance":0.6328084715},{"Dimension":"治疗方案告知","Full_Name":"22.治疗方案告知","Satisfaction":4.3451713396,"Importance":0.6506291635},{"Dimension":"书面知情同意书签署","Full_Name":"23.书面知情同意书签署","Satisfaction":3.3358255452,"Importance":0.311059721},{"Dimension":"住院患者隐私保护","Full_Name":"24.住院患者隐私保护","Satisfaction":4.354517134,"Importance":0.6716027714},{"Dimension":"疼痛与舒适管理","Full_Name":"25.疼痛与舒适管理","Satisfaction":4.3345794393,"Importance":0.6910158457},{"Dimension":"医生技术水平","Full_Name":"26.医生技术水平","Satisfaction":4.4180685358,"Importance":0.6290063794},{"Dimension":"疾病症状改善程度","Full_Name":"27.疾病症状改善程度","Satisfaction":4.3158878505,"Importance":0.6842031964},{"Dimension":"治疗用药知识告知","Full_Name":"28.治疗用药知识告知","Satisfaction":4.4105919003,"Importance":0.6328618717},{"Dimension":"呼叫处理及时性","Full_Name":"29.呼叫处理及时性","Satisfaction":4.6168224299,"Importance":0.4268090235},{"Dimension":"护理操作介绍","Full_Name":"30.护理操作介绍","Satisfaction":4.4647975078,"Importance":0.6186088272},{"Dimension":"健康教育效果","Full_Name":"31.健康教育效果","Satisfaction":4.3831775701,"Importance":0.6663991725},{"Dimension":"护士技术水平","Full_Name":"32.护士技术水平","Satisfaction":4.4292834891,"Importance":0.6264723524},{"Dimension":"放射检查结果告知及时性","Full_Name":"33.放射检查结果告知及时性","Satisfaction":3.9140186916,"Importance":0.6056543358},{"Dimension":"超声检查结果告知及时性","Full_Name":"34.超声检查结果告知及时性","Satisfaction":3.9302180685,"Importance":0.6366745927},{"Dimension":"心电图检查结果告知及时性","Full_Name":"35.心电图检查结果告知及时性","Satisfaction":4.0286604361,"Importance":0.6225565268},{"Dimension":"放射检查预约等候时间","Full_Name":"36.放射检查预约等候时间","Satisfaction":3.8411214953,"Importance":0.5626023946},{"Dimension":"超声检查预约等候时间","Full_Name":"37.超声检查预约等候时间","Satisfaction":3.8049844237,"Importance":0.5802048378},{"Dimension":"心电图检查预约等候时间","Full_Name":"38.心电图检查预约等候时间","Satisfaction":3.9806853583,"Importance":0.6116364781},{"Dimension":"医生服务态度","Full_Name":"39.医生服务态度","Satisfaction":4.384423676,"Importance":0.6600217569},{"Dimension":"护士服务态度","Full_Name":"40.护士服务态度","Satisfaction":4.4099688474,"Importance":0.6407262615},{"Dimension":"整体服务流程","Full_Name":"41.整体服务流程","Satisfaction":4.2591900312,"Importance":0.8223875484},{"Dimension":"院内投诉管理","Full_Name":"42.院内投诉管理","Satisfaction":3.7862928349,"Importance":0.6005557934},{"Dimension":"费用查询方式","Full_Name":"43.费用查询方式","Satisfaction":4.2872274143,"Importance":0.6981509881},{"Dimension":"诊疗费效比感知","Full_Name":"44.诊疗费效比感知","Satisfaction":3.9582554517,"Importance":0.5519819822},{"Dimension":"院内导视系统","Full_Name":"45.院内导视系统","Satisfaction":4.2847352025,"Importance":0.7691936291},{"Dimension":"病房卫生间保洁","Full_Name":"46.病房卫生间保洁","Satisfaction":4.2392523364,"Importance":0.7732591106},{"Dimension":"床铺被褥清洁","Full_Name":"47.床铺被褥清洁","Satisfaction":4.2392523364,"Importance":0.7572604701},{"Dimension":"膳食服务","Full_Name":"48.膳食服务","Satisfaction":3.8224299065,"Importance":0.6123246103},{"Dimension":"医院安保措施","Full_Name":"49.医院安保措施","Satisfaction":4.2380062305,"Importance":0.7879795834},{"Dimension":"患者识别情况","Full_Name":"50.患者识别情况","Satisfaction":4.4386292835,"Importance":0.6279955068},{"Dimension":"医德医风","Full_Name":"51.医德医风","Satisfaction":4.2436137072,"Importance":0.6471832089},{"Dimension":"手术排期及时性","Full_Name":"52.手术排期及时性","Satisfaction":1.8056074766,"Importance":0.1305990678},{"Dimension":"手术方案告知","Full_Name":"53.手术方案告知","Satisfaction":1.8380062305,"Importance":0.1200616363},{"Dimension":"手术预计费用告知","Full_Name":"54.手术预计费用告知","Satisfaction":1.8137071651,"Importance":0.1353471536},{"Dimension":"麻醉方式告知","Full_Name":"55.麻醉方式告知","Satisfaction":1.8087227414,"Importance":0.1336051059},{"Dimension":"术后镇痛风险告知","Full_Name":"56.术后镇痛风险告知","Satisfaction":1.7894080997,"Importance":0.135128704},{"Dimension":"医生对您病情所需的自费项目（药品\/耗材）的方案、价格、目的告知清楚吗？","Full_Name":"1885.医生对您病情所需的自费项目（药品\/耗材）的方案、价格、目的告知清楚吗？","Satisfaction":4.2361370717,"Importance":0.3731534178},{"Dimension":"您认为入院当天到科室后办理住院顺畅吗？","Full_Name":"1886.您认为入院当天到科室后办理住院顺畅吗？","Satisfaction":4.3619937695,"Importance":0.2753894813},{"Dimension":"您认为医院公布的投诉部门、接待时间及联系电话等信息清晰吗？","Full_Name":"1944.40.您认为医院公布的投诉部门、接待时间及联系电话等信息清晰吗？","Satisfaction":4.8199376947,"Importance":0.3188687038}]
+    </script>
+    <script id="stat-data" type="application/json">
+        {"dept": {"axis": ["胸外科", "普通外科", "中医与风湿免疫科", "皮肤科", "口腔科", "血液科", "泌尿外科", "骨科", "消化内科", "神经内科", "内分泌科"], "data": [[2.0, 3.6666666666666665, 4.475, 5.0, 5.0], [2.1499999999999995, 3.85, 4.383333333333333, 4.75, 5.0], [3.200000000000001, 4.0, 4.35, 4.8875, 5.0], [2.1625000000000005, 3.725, 4.325, 4.7625, 5.0], [2.0, 3.8, 4.3, 4.675, 5.0], [2.3500000000000005, 3.75, 4.25, 4.775, 5.0], [2.6375000000000006, 3.8375, 4.237500000000001, 4.6375, 5.0], [1.3250000000000002, 3.725, 4.225, 4.6375, 5.0], [1.9374999999999996, 3.6375, 4.200000000000001, 4.7, 5.0], [2.000000000000001, 3.425, 4.025, 4.6, 5.0], [2.3375, 3.4375, 3.975, 4.5, 5.0]], "p_value": 0.332}, "fee": {"axis": ["4", "10", "3", "0", "9", "5", "1", "7", "2"], "data": [[2.6500000000000004, 4.15, 4.65, 5.0, 5.0], [2.2500000000000004, 3.8125, 4.375, 4.79375, 5.0], [2.0, 3.85, 4.275, 4.75, 5.0], [2.0125000000000006, 3.6625, 4.25, 4.725, 5.0], [2.5, 3.85, 4.25, 4.6, 5.0], [2.8999999999999995, 3.75, 4.25, 4.3, 4.800000000000001], [1.6000000000000005, 3.55, 4.15, 4.65, 5.0], [1.9625000000000004, 3.325, 3.925, 4.5250000000000004, 5.0], [2.0125000000000006, 3.3625, 3.9, 4.3875, 5.0]], "p_value": 0.033}}
+    </script>
+
+    <script>
+        function initChart() {
+            try {
+                // Get data from the inlined script tag to bypass CORS
+                const rawData = JSON.parse(document.getElementById('kano-data').textContent);
+
+                // Filter out any anomalous data
+                const data = rawData.filter(d => d.Importance > -0.5 && d.Satisfaction > 0);
+
+                const chartDom = document.getElementById('kano-chart');
+                const myChart = echarts.init(chartDom);
+
+                const cx = data.reduce((acc, cur) => acc + cur.Satisfaction, 0) / data.length;
+                const cy = data.reduce((acc, cur) => acc + cur.Importance, 0) / data.length;
+
+                const option = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: (params) => {
+                            const d = params.data;
+                            return `<div style="padding: 10px;">
+                                <b style="font-size: 14px;">${d.Full_Name}</b><br/>
+                                <hr style="margin: 5px 0; opacity: 0.2;"/>
+                                满意度: ${d.Satisfaction.toFixed(2)}<br/>
+                                重要性: ${d.Importance.toFixed(2)}
+                            </div>`;
+                        },
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        textStyle: { color: '#333' }
+                    },
+                    grid: { top: 60, right: 100, bottom: 60, left: 60 },
+                    xAxis: {
+                        name: '满意度得分',
+                        nameLocation: 'middle',
+                        nameGap: 30,
+                        splitLine: { show: false },
+                        scale: true,
+                        axisLabel: { color: '#888' }
+                    },
+                    yAxis: {
+                        name: '重要性 (相关系数)',
+                        nameLocation: 'middle',
+                        nameGap: 40,
+                        splitLine: { show: false },
+                        scale: true,
+                        axisLabel: { color: '#888' }
+                    },
+                    series: [{
+                        type: 'scatter',
+                        symbolSize: 18,
+                        data: data.map(item => {
+                            let color = '#94a3b8'; // Default (Secondary)
+                            if (item.Satisfaction < cx && item.Importance >= cy) {
+                                color = '#ef4444'; // Priority
+                            } else if (item.Satisfaction >= cx && item.Importance >= cy) {
+                                color = '#22c55e'; // Strengths
+                            } else if (item.Satisfaction >= cx && item.Importance < cy) {
+                                color = '#3b82f6'; // Maintenance
+                            }
+
+                            return {
+                                value: [item.Satisfaction, item.Importance],
+                                itemStyle: {
+                                    color: color,
+                                    shadowBlur: 10,
+                                    shadowColor: color + '44'
+                                },
+                                ...item
+                            };
+                        }),
+                        itemStyle: {
+                            opacity: 0.8
+                        },
+                        emphasis: {
+                            itemStyle: {
+                                opacity: 1,
+                                shadowBlur: 20,
+                                scale: 1.5
+                            }
+                        },
+                        markLine: {
+                            silent: true,
+                            symbol: 'none',
+                            lineStyle: {
+                                color: 'rgba(255, 255, 255, 0.4)',
+                                type: 'dashed',
+                                width: 1.5
+                            },
+                            data: [
+                                { xAxis: cx, label: { formatter: '满意度均值', position: 'end', color: '#94a3b8' } },
+                                { yAxis: cy, label: { formatter: '重要性均值', position: 'end', color: '#94a3b8' } }
+                            ]
+                        }
+                    }]
+                };
+
+                myChart.setOption(option);
+
+                myChart.on('mouseover', (params) => {
+                    const d = params.data;
+                    document.querySelector('.empty-msg').style.display = 'none';
+                    document.getElementById('detail-content').style.display = 'block';
+                    document.getElementById('detail-name').innerText = d.Full_Name;
+                    document.getElementById('detail-sat').innerText = d.Satisfaction.toFixed(3);
+                    document.getElementById('detail-imp').innerText = d.Importance.toFixed(3);
+
+                    const tag = document.getElementById('detail-tag');
+                    if (d.Satisfaction < cx && d.Importance >= cy) {
+                        tag.innerText = "建议：重点投入，急需改进";
+                        tag.className = "action-tag priority";
+                    } else if (d.Satisfaction >= cx && d.Importance >= cy) {
+                        tag.innerText = "建议：保持优势，对标宣传";
+                        tag.className = "action-tag strengths";
+                    } else if (d.Satisfaction < cx && d.Importance < cy) {
+                        tag.innerText = "建议：观察提升，次要改进";
+                        tag.className = "action-tag secondary";
+                    } else {
+                        tag.innerText = "建议：维持现状，精益化管理";
+                        tag.className = "action-tag maintenance";
+                    }
+                });
+
+            } catch (err) {
+                console.error('Failed to init chart:', err);
+            }
+        }
+
+        async function initStatCharts() {
+            try {
+                const statData = JSON.parse(document.getElementById('stat-data').textContent);
+
+                // Common Boxplot Option Generator
+                const getBoxOption = (title, axisData, boxData, pValue) => ({
+                    title: {
+                        text: `${title} (P=${pValue})`,
+                        left: 'center',
+                        top: 0,
+                        textStyle: { fontSize: 13, color: '#475569' }
+                    },
+                    tooltip: {
+                        trigger: 'item',
+                        axisPointer: { type: 'shadow' }
+                    },
+                    grid: {
+                        left: '5%',
+                        right: '5%',
+                        bottom: '15%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: axisData,
+                        axisLabel: {
+                            interval: 0,
+                            rotate: 30,
+                            fontSize: 10,
+                            color: '#64748b'
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        name: '满意度',
+                        min: 1,
+                        max: 5,
+                        splitLine: { show: true, lineStyle: { type: 'dashed', color: '#e2e8f0' } }
+                    },
+                    series: [{
+                        name: '满意度分布',
+                        type: 'boxplot',
+                        data: boxData,
+                        itemStyle: {
+                            color: '#e0e7ff',
+                            borderColor: '#4f46e5',
+                            borderWidth: 1.5
+                        },
+                        emphasis: {
+                            itemStyle: {
+                                color: '#c7d2fe',
+                                shadowBlur: 10,
+                                shadowColor: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    }]
+                });
+
+                // Dept Chart
+                const deptChart = echarts.init(document.getElementById('dept-chart'));
+                deptChart.setOption(getBoxOption('科室分布', statData.dept.axis, statData.dept.data, statData.dept.p_value));
+
+                // Update result text
+                const deptResult = document.getElementById('dept-result');
+                deptResult.innerHTML = statData.dept.p_value < 0.05
+                    ? `<span style="color:#ef4444; font-weight:600">⚠️ 存在显著差异 (P < 0.05)</span>`
+                    : `<span style="color:#22c55e; font-weight:600">✅ 无显著差异 (P > 0.05)</span><span style="color:#64748b; font-size:0.9em"> - 各科室服务水平均衡</span>`;
+
+                // Fee Chart
+                const feeChart = echarts.init(document.getElementById('fee-chart'));
+                feeChart.setOption(getBoxOption('费用类别分布', statData.fee.axis, statData.fee.data, statData.fee.p_value));
+
+                // Update result text
+                const feeResult = document.getElementById('fee-result');
+                feeResult.innerHTML = statData.fee.p_value < 0.05
+                    ? `<span style="color:#ef4444; font-weight:600">⚠️ 存在显著差异 (P < 0.05)</span><span style="color:#64748b; font-size:0.9em"> - 需关注特定群体体验</span>`
+                    : `<span style="color:#22c55e; font-weight:600">✅ 无显著差异 (P > 0.05)</span>`;
+
+                // Resize handling
+                window.addEventListener('resize', () => {
+                    deptChart.resize();
+                    feeChart.resize();
+                    // Resize main chart too
+                    const chart = echarts.getInstanceByDom(document.getElementById('kano-chart'));
+                    chart && chart.resize();
+                });
+
+            } catch (err) {
+                console.error('Failed to init stat charts:', err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            setTimeout(initStatCharts, 100); // Slight delay to ensure DOM layout
+        });
+    </script>
+</body>
+
+</html>

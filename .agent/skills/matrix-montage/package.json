@@ -1,0 +1,22 @@
+{
+  "name": "matrix-montage",
+  "version": "1.0.0",
+  "description": "黑客帝国高燃短视频 - Remotion 项目",
+  "scripts": {
+    "start": "remotion preview src/index.ts",
+    "build": "remotion render src/index.ts MatrixMontage out/matrix-montage.mp4",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.223",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.223"
+  },
+  "devDependencies": {
+    "@remotion/bundler": "^4.0.409",
+    "@remotion/renderer": "^4.0.409",
+    "@types/react": "^18.3.18",
+    "typescript": "^5.7.2"
+  }
+}
